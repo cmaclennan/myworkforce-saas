@@ -29,7 +29,14 @@ export default function MobileNav() {
     window.location.href = '/'
   }
 
-  const navItems = [
+  // Simplified PWA navigation - focus on Time Clock and References
+  const pwaNavItems = [
+    { to: '/time-clock', icon: Clock, label: 'Time Clock' },
+    { to: '/references', icon: BookOpen, label: 'References' },
+  ]
+
+  // Full navigation for desktop/non-PWA
+  const fullNavItems = [
     { to: '/dashboard', icon: Home, label: 'Dashboard' },
     { to: '/my-profile', icon: User, label: 'My Profile' },
     { to: '/time-clock', icon: Clock, label: 'Time Clock' },
@@ -38,7 +45,12 @@ export default function MobileNav() {
     { to: '/my-training', icon: GraduationCap, label: 'My Training' },
   ]
 
-  const adminItems = user?.role === 'admin' ? [
+  // Use simplified navigation for PWA mode
+  const isPWA = window.matchMedia('(display-mode: standalone)').matches
+  const navItems = isPWA ? pwaNavItems : fullNavItems
+
+  // Hide admin items in PWA mode for simplified experience
+  const adminItems = (user?.role === 'admin' && !isPWA) ? [
     { to: '/admin/staff-management', icon: Users, label: 'Staff Management' },
     { to: '/admin/staff-onboarding', icon: Settings, label: 'Staff Onboarding' },
     { to: '/admin/compliance-forms', icon: FileCheck, label: 'Compliance Forms' },
@@ -69,7 +81,12 @@ export default function MobileNav() {
         <div className="p-6 border-b border-gray-800">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="H2O Warehouse" className="h-8 w-auto" onError={(e)=>{(e.target as HTMLImageElement).style.display='none'}} />
-            <span className="text-white font-semibold">H2O Staff</span>
+            <div>
+              <span className="text-white font-semibold">H2O Staff</span>
+              {isPWA && (
+                <div className="text-xs text-[#0094da]">PWA Mode</div>
+              )}
+            </div>
           </div>
         </div>
 

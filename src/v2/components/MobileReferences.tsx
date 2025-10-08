@@ -75,6 +75,16 @@ export default function MobileReferences() {
           <p className="text-gray-400 text-sm">
             Company policies and procedures
           </p>
+          {window.matchMedia('(display-mode: standalone)').matches && (
+            <div className="mt-2">
+              <a 
+                href="/time-clock" 
+                className="text-[#0094da] text-sm hover:text-[#0094da]/80"
+              >
+                ⏰ Time Clock
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Search and Filter */}

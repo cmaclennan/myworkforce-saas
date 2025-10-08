@@ -112,6 +112,16 @@ export default function MobileTimeClock() {
           <div className="text-gray-400">
             {format(currentTime, 'EEEE, MMMM d, yyyy')}
           </div>
+          {window.matchMedia('(display-mode: standalone)').matches && (
+            <div className="mt-2">
+              <a 
+                href="/references" 
+                className="text-[#0094da] text-sm hover:text-[#0094da]/80"
+              >
+                📚 Reference Library
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Status Card */}
