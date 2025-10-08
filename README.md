@@ -104,7 +104,7 @@ npm run build
 |----------|-------------|----------|
 | `VITE_SUPABASE_URL` | Supabase project URL | Yes |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anonymous key | Yes |
-| `RESEND_API_KEY` | Resend API key for serverless email invitations | Yes |
+| `RESEND_API_KEY` | Resend API key for serverless email invitations (Vercel) | Yes |
 | `VITE_APP_NAME` | Application name | No |
 | `VITE_APP_VERSION` | Application version | No |
 

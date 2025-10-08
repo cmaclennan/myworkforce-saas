@@ -1,12 +1,5 @@
 import { Resend } from 'resend'
 
-// Check if Resend API key is available
-if (!process.env.RESEND_API_KEY) {
-  console.error('RESEND_API_KEY environment variable is not set')
-}
-
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 export default async function handler(req, res) {
   // Only allow POST requests
   if (req.method !== 'POST') {
@@ -26,10 +19,14 @@ export default async function handler(req, res) {
   try {
     // Check if Resend API key is available
     if (!process.env.RESEND_API_KEY) {
+      console.error('RESEND_API_KEY environment variable is not set')
       return res.status(500).json({ 
         error: 'Email service not configured. Please contact administrator.' 
       })
     }
+
+    // Initialize Resend only when needed and API key is available
+    const resend = new Resend(process.env.RESEND_API_KEY)
 
     const { email, fullName, role, signupUrl } = req.body
 
