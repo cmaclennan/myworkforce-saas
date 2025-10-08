@@ -92,7 +92,7 @@ export default async function handler(req, res) {
     `
 
     const result = await resend.emails.send({
-      from: 'H2O Warehouse <noreply@h2owarehouse.com.au>',
+      from: 'H2O Warehouse <noreply@myworkforce.app>',
       to: [email],
       subject: `Welcome to H2O Warehouse - Create Your Account`,
       html: emailHtml,
