@@ -3,7 +3,7 @@ import { useApprovedTimeOff, TimeOffRequest, getTypeColor } from '../entities/ti
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar, ChevronLeft, ChevronRight, Users } from 'lucide-react'
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Users } from 'lucide-react'
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns'
 
 export default function TimeOffCalendar() {
@@ -82,7 +82,7 @@ export default function TimeOffCalendar() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-white">
-            <Calendar className="w-5 h-5 text-[#0094da]" />
+            <CalendarIcon className="w-5 h-5 text-[#0094da]" />
             Time Off Calendar
           </CardTitle>
           <div className="flex items-center gap-2">

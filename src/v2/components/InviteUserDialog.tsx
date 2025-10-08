@@ -9,12 +9,14 @@ import { UserPlus, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabaseClient";
 import { sendInvitationEmail } from "../lib/resend";
+import { useAuthV2 } from "../app/AuthProvider";
 
 interface InviteUserDialogProps {
   onInviteSent?: () => void;
 }
 
 export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps) {
+  const { user } = useAuthV2()
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     email: "",

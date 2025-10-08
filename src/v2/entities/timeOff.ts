@@ -39,14 +39,26 @@ export function useMyTimeOffRequests(userId: string) {
     enabled: !!userId,
     queryKey: ['time_off_requests', 'my', userId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('time_off_requests')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
+      try {
+        const { data, error } = await supabase
+          .from('time_off_requests')
+          .select('*')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
 
-      if (error) throw error
-      return data as TimeOffRequest[]
+        if (error) {
+          // If table doesn't exist yet, return empty array
+          if (error.code === 'PGRST116' || error.message.includes('does not exist')) {
+            return [] as TimeOffRequest[]
+          }
+          throw error
+        }
+        return data as TimeOffRequest[]
+      } catch (error) {
+        // Fallback for any other errors
+        console.warn('Time off requests table not available:', error)
+        return [] as TimeOffRequest[]
+      }
     }
   })
 }
@@ -56,28 +68,40 @@ export function useAllTimeOffRequests() {
   return useQuery({
     queryKey: ['time_off_requests', 'all'],
     queryFn: async () => {
-      // First get all time off requests
-      const { data: requests, error: requestsError } = await supabase
-        .from('time_off_requests')
-        .select('*')
-        .order('created_at', { ascending: false })
+      try {
+        // First get all time off requests
+        const { data: requests, error: requestsError } = await supabase
+          .from('time_off_requests')
+          .select('*')
+          .order('created_at', { ascending: false })
 
-      if (requestsError) throw requestsError
+        if (requestsError) {
+          // If table doesn't exist yet, return empty array
+          if (requestsError.code === 'PGRST116' || requestsError.message.includes('does not exist')) {
+            return [] as TimeOffRequest[]
+          }
+          throw requestsError
+        }
 
-      // Then get staff profiles
-      const { data: profiles, error: profilesError } = await supabase
-        .from('staff_profiles')
-        .select('user_id, full_name, email')
+        // Then get staff profiles
+        const { data: profiles, error: profilesError } = await supabase
+          .from('staff_profiles')
+          .select('user_id, full_name, email')
 
-      if (profilesError) throw profilesError
+        if (profilesError) throw profilesError
 
-      // Join the data
-      const requestsWithProfiles = requests.map(request => ({
-        ...request,
-        staff_profiles: profiles.find(profile => profile.user_id === request.user_id) || null
-      }))
+        // Join the data
+        const requestsWithProfiles = requests.map(request => ({
+          ...request,
+          staff_profiles: profiles.find(profile => profile.user_id === request.user_id) || null
+        }))
 
-      return requestsWithProfiles as TimeOffRequest[]
+        return requestsWithProfiles as TimeOffRequest[]
+      } catch (error) {
+        // Fallback for any other errors
+        console.warn('Time off requests table not available:', error)
+        return [] as TimeOffRequest[]
+      }
     }
   })
 }
@@ -87,17 +111,41 @@ export function useApprovedTimeOff() {
   return useQuery({
     queryKey: ['time_off_requests', 'approved'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('time_off_requests')
-        .select(`
-          *,
-          staff_profiles!inner(full_name, email)
-        `)
-        .eq('status', 'approved')
-        .order('start_date', { ascending: true })
+      try {
+        // First get all approved time off requests
+        const { data: requests, error: requestsError } = await supabase
+          .from('time_off_requests')
+          .select('*')
+          .eq('status', 'approved')
+          .order('start_date', { ascending: true })
 
-      if (error) throw error
-      return data as TimeOffRequest[]
+        if (requestsError) {
+          // If table doesn't exist yet, return empty array
+          if (requestsError.code === 'PGRST116' || requestsError.message.includes('does not exist')) {
+            return [] as TimeOffRequest[]
+          }
+          throw requestsError
+        }
+
+        // Then get staff profiles
+        const { data: profiles, error: profilesError } = await supabase
+          .from('staff_profiles')
+          .select('user_id, full_name, email')
+
+        if (profilesError) throw profilesError
+
+        // Join the data
+        const requestsWithProfiles = requests.map(request => ({
+          ...request,
+          staff_profiles: profiles.find(profile => profile.user_id === request.user_id) || null
+        }))
+
+        return requestsWithProfiles as TimeOffRequest[]
+      } catch (error) {
+        // Fallback for any other errors
+        console.warn('Time off requests table not available:', error)
+        return [] as TimeOffRequest[]
+      }
     }
   })
 }
@@ -108,14 +156,23 @@ export function useCreateTimeOffRequest() {
   
   return useMutation({
     mutationFn: async (data: CreateTimeOffRequest) => {
-      const { data: result, error } = await supabase
-        .from('time_off_requests')
-        .insert([data])
-        .select()
-        .single()
+      try {
+        const { data: result, error } = await supabase
+          .from('time_off_requests')
+          .insert([data])
+          .select()
+          .single()
 
-      if (error) throw error
-      return result as TimeOffRequest
+        if (error) {
+          if (error.code === 'PGRST116' || error.message.includes('does not exist')) {
+            throw new Error('Time off requests feature is not available yet. Please contact your administrator.')
+          }
+          throw error
+        }
+        return result as TimeOffRequest
+      } catch (error) {
+        throw error
+      }
     },
     onSuccess: (data) => {
       // Invalidate relevant queries
