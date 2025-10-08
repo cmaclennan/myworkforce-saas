@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { Calendar, CheckCircle, XCircle, Clock, Search, Users } from 'lucide-react'
+import { Calendar as CalendarIcon, CheckCircle, XCircle, Clock, Search, Users } from 'lucide-react'
 import { format } from 'date-fns'
 import TimeOffCalendar from '../../components/TimeOffCalendar'
 
@@ -97,7 +97,7 @@ export default function TimeOffManagement() {
               Manage Requests
             </TabsTrigger>
             <TabsTrigger value="calendar" className="data-[state=active]:bg-[#0094da]">
-              <Calendar className="w-4 h-4 mr-2" />
+              <CalendarIcon className="w-4 h-4 mr-2" />
               Calendar Overview
             </TabsTrigger>
           </TabsList>

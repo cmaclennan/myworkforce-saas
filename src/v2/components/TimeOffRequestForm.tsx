@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Calendar, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Calendar as CalendarIcon, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export default function TimeOffRequestForm() {
   const { user } = useAuthV2()
@@ -73,7 +73,7 @@ export default function TimeOffRequestForm() {
     <Card className="bg-[#0a0a0a] border-gray-800">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <Calendar className="w-5 h-5 text-[#0094da]" />
+          <CalendarIcon className="w-5 h-5 text-[#0094da]" />
           Request Time Off
         </CardTitle>
       </CardHeader>

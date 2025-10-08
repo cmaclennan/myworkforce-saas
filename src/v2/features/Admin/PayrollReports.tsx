@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DollarSign, Download, Calendar } from "lucide-react";
+import { DollarSign, Download, Calendar as CalendarIcon } from "lucide-react";
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import { useAuthV2 } from "../../app/AuthProvider";
 import { listAllTimeEntries } from "../../entities/time";
@@ -292,7 +292,7 @@ export default function PayrollReports() {
 
               {payrollData.length === 0 && (
                 <div className="py-16 text-center">
-                  <Calendar className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+                  <CalendarIcon className="w-16 h-16 text-gray-600 mx-auto mb-4" />
                   <p className="text-gray-400">No time entries for selected period</p>
                 </div>
               )}

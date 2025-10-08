@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Calendar, Clock, FileText, Plus, Trash2 } from 'lucide-react'
+import { Calendar as CalendarIcon, Clock, FileText, Plus, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import TimeOffRequestForm from '../components/TimeOffRequestForm'
 import TimeOffCalendar from '../components/TimeOffCalendar'
@@ -75,7 +75,7 @@ export default function TimeOff() {
               My Requests
             </TabsTrigger>
             <TabsTrigger value="calendar" className="data-[state=active]:bg-[#0094da]">
-              <Calendar className="w-4 h-4 mr-2" />
+              <CalendarIcon className="w-4 h-4 mr-2" />
               Calendar
             </TabsTrigger>
           </TabsList>
@@ -105,7 +105,7 @@ export default function TimeOff() {
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-green-400" />
+                      <CalendarIcon className="w-6 h-6 text-green-400" />
                     </div>
                     <div>
                       <p className="text-2xl font-bold text-white">{approvedRequests.length}</p>

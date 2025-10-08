@@ -1,7 +1,7 @@
 import { useAuthV2 } from '../app/AuthProvider'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listMyTimeEntries, createTimeEntry, updateTimeEntry } from '../entities/time'
-import { Clock, Calendar, LogIn, LogOut as LogOutIcon } from 'lucide-react'
+import { Clock, Calendar as CalendarIcon, LogIn, LogOut as LogOutIcon } from 'lucide-react'
 import { format, differenceInMinutes } from 'date-fns'
 import { useState, useEffect } from 'react'
 import PWAInstaller from '../components/PWAInstaller'
@@ -167,7 +167,7 @@ export default function TimeClock() {
                   className="flex items-center justify-between p-4 bg-black/50 rounded-lg hover:bg-black/70 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <Calendar className="w-5 h-5 text-gray-500" />
+                    <CalendarIcon className="w-5 h-5 text-gray-500" />
                     <div>
                       <p className="text-white font-medium">
                         {format(new Date(entry.clock_in), 'EEEE, MMM d, yyyy')}

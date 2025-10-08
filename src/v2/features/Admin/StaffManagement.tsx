@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Users, Search, UserPlus, Mail, Phone, Calendar } from "lucide-react";
+import { Users, Search, UserPlus, Mail, Phone, Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { useAuthV2 } from "../../app/AuthProvider";
 import { listAllProfiles } from "../../entities/profiles";
@@ -178,7 +178,7 @@ export default function StaffManagement() {
                           )}
                           {profile?.start_date && (
                             <div className="flex items-center gap-2 text-gray-400">
-                              <Calendar className="w-4 h-4" />
+                              <CalendarIcon className="w-4 h-4" />
                               <span>Started {format(new Date(profile.start_date), "MMM d, yyyy")}</span>
                             </div>
                           )}
