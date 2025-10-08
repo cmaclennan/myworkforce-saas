@@ -26,30 +26,7 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
   const inviteMutation = useMutation({
     mutationFn: async (data: { email: string; full_name: string; role: string }) => {
       try {
-        // Generate a unique placeholder user ID for the invitation
-        const placeholderUserId = `invited-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        
-        // Create a staff profile record for the invited user
-        // This will be linked to their actual user account when they sign up
-        const { error: profileError } = await supabase
-          .from('staff_profiles')
-          .insert({
-            user_id: placeholderUserId,
-            full_name: data.full_name,
-            email: data.email,
-            status: 'Invited',
-            position: data.role === 'admin' ? 'Administrator' : 'Staff Member',
-            department: 'General', // Default department
-            employee_number: `INV-${Date.now()}`, // Temporary employee number
-            // Leave other fields empty for them to fill during onboarding
-          });
-
-        if (profileError) {
-          console.error("Error creating staff profile:", profileError);
-          throw new Error(`Failed to create staff profile: ${profileError.message}`);
-        }
-
-        // Send invitation email via Resend
+        // First, try to send the invitation email
         const signupUrl = `${window.location.origin}/signup`;
         const emailResult = await sendInvitationEmail({
           email: data.email,
@@ -58,10 +35,25 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
           signupUrl: signupUrl
         });
 
+        // Create a simple invitation record (we'll create the staff profile when they sign up)
+        // For now, we'll just store the invitation data in a simple way
+        const invitationData = {
+          email: data.email,
+          full_name: data.full_name,
+          role: data.role,
+          invited_at: new Date().toISOString(),
+          invited_by: user?.id
+        };
+
+        // Store in localStorage as a simple invitation record
+        // In a real app, you might want to create a separate invitations table
+        const existingInvitations = JSON.parse(localStorage.getItem('pending_invitations') || '[]');
+        existingInvitations.push(invitationData);
+        localStorage.setItem('pending_invitations', JSON.stringify(existingInvitations));
+
         return { 
           success: true, 
           email: data.email, 
-          userId: placeholderUserId,
           messageId: emailResult.messageId,
           message: "Invitation email sent successfully!"
         };

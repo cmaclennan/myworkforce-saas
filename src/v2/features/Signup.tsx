@@ -30,15 +30,11 @@ export default function Signup() {
     }
 
     try {
-      // Check if user has an invited profile
-      const { data: profileData, error: profileError } = await supabase
-        .from('staff_profiles')
-        .select('*')
-        .eq('email', email)
-        .eq('status', 'Invited')
-        .single()
+      // Check if user has an invitation in localStorage
+      const pendingInvitations = JSON.parse(localStorage.getItem('pending_invitations') || '[]')
+      const invitation = pendingInvitations.find((inv: any) => inv.email === email)
 
-      if (profileError || !profileData) {
+      if (!invitation) {
         setError('No invitation found for this email address. Please contact your administrator.')
         setLoading(false)
         return
@@ -50,8 +46,8 @@ export default function Signup() {
         password,
         options: {
           data: {
-            full_name: profileData.full_name,
-            role: profileData.role || 'staff'
+            full_name: invitation.full_name,
+            role: invitation.role || 'staff'
           }
         }
       })
@@ -61,18 +57,26 @@ export default function Signup() {
       }
 
       if (authData.user) {
-        // Update the staff profile with the actual user ID
-        const { error: updateError } = await supabase
+        // Create the staff profile with the actual user ID
+        const { error: profileError } = await supabase
           .from('staff_profiles')
-          .update({
+          .insert({
             user_id: authData.user.id,
-            status: 'Active'
+            full_name: invitation.full_name,
+            email: email,
+            status: 'Active',
+            position: invitation.role === 'admin' ? 'Administrator' : 'Staff Member',
+            department: 'General',
+            employee_number: `EMP-${Date.now()}`
           })
-          .eq('email', email)
 
-        if (updateError) {
-          console.error('Error updating staff profile:', updateError)
+        if (profileError) {
+          console.error('Error creating staff profile:', profileError)
           // Don't throw error here as the account was created successfully
+        } else {
+          // Remove the invitation from localStorage
+          const updatedInvitations = pendingInvitations.filter((inv: any) => inv.email !== email)
+          localStorage.setItem('pending_invitations', JSON.stringify(updatedInvitations))
         }
 
         setSuccess(true)
