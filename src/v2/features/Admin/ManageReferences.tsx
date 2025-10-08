@@ -216,12 +216,18 @@ export default function ManageReferences() {
                 Add Reference
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-[#0a0a0a] border-gray-800 text-white max-w-2xl">
+            <DialogContent 
+              className="bg-[#0a0a0a] border-gray-800 text-white max-w-2xl"
+              aria-describedby="reference-dialog-description"
+            >
               <DialogHeader>
                 <DialogTitle className="text-white">
                   {editingDoc ? "Edit Reference Document" : "Add Reference Document"}
                 </DialogTitle>
               </DialogHeader>
+              <div id="reference-dialog-description" className="sr-only">
+                Dialog for {editingDoc ? "editing" : "adding"} a reference document to the company library
+              </div>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {!editingDoc && (
                   <FileUpload
