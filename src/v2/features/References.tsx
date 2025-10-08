@@ -171,7 +171,7 @@ export default function References() {
                             window.open(doc.file_url, '_blank', 'noopener,noreferrer');
                           }
                         }}
-                        className="border-gray-600 text-gray-400 hover:text-white hover:border-[#0094da]"
+                        className="border-gray-600 text-gray-400 hover:text-[#0094da] hover:border-[#0094da] hover:bg-[#0094da]/10"
                       >
                         <ExternalLink className="w-3 h-3 mr-1" />
                         View Document

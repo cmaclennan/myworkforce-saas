@@ -328,22 +328,22 @@ export default function MyDocuments() {
                 className="bg-[#0a0a0a] border-gray-800 hover:border-[#0094da]/50 transition-all duration-300"
               >
                 <CardContent className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-start gap-3 flex-1">
-                      <FileText className="w-5 h-5 text-[#0094da] mt-1" />
-                      <div>
-                        <div className="text-white font-semibold text-base">{doc.document_name}</div>
+                  <div className="mb-4">
+                    <div className="flex items-start gap-3 mb-3">
+                      <FileText className="w-5 h-5 text-[#0094da] mt-1 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-white font-semibold text-base break-words">{doc.document_name}</div>
                         <p className="text-sm text-gray-500 mt-1">
                           {format(new Date(doc.created_at), 'MMM d, yyyy')}
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex justify-end gap-2">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEdit(doc)}
-                        className="border-gray-600 text-gray-400 hover:text-white hover:border-[#0094da] p-1 h-8 w-8"
+                        className="border-gray-600 text-gray-400 hover:text-[#0094da] hover:border-[#0094da] hover:bg-[#0094da]/10 p-1 h-8 w-8"
                       >
                         <Edit className="w-3 h-3" />
                       </Button>
@@ -351,7 +351,7 @@ export default function MyDocuments() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(doc.id)}
-                        className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 p-1 h-8 w-8"
+                        className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 hover:bg-red-500/10 p-1 h-8 w-8"
                       >
                         <Trash2 className="w-3 h-3" />
                       </Button>

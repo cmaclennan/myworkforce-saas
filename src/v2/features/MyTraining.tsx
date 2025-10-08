@@ -396,20 +396,22 @@ export default function MyTraining() {
                 }`}
               >
                 <CardContent className="p-6">
-                  <div className="flex items-start gap-3 mb-4">
-                    <GraduationCap className="w-5 h-5 text-[#a6ce39] mt-1" />
-                    <div className="flex-1">
-                      <div className="text-white font-semibold text-base">{training.training_name}</div>
-                      {training.provider && (
-                        <p className="text-sm text-gray-500 mt-1">{training.provider}</p>
-                      )}
+                  <div className="mb-4">
+                    <div className="flex items-start gap-3 mb-3">
+                      <GraduationCap className="w-5 h-5 text-[#a6ce39] mt-1 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-white font-semibold text-base break-words">{training.training_name}</div>
+                        {training.provider && (
+                          <p className="text-sm text-gray-500 mt-1">{training.provider}</p>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex justify-end gap-2">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEdit(training)}
-                        className="border-gray-600 text-gray-400 hover:text-white hover:border-[#0094da] p-1 h-8 w-8"
+                        className="border-gray-600 text-gray-400 hover:text-[#0094da] hover:border-[#0094da] hover:bg-[#0094da]/10 p-1 h-8 w-8"
                       >
                         <Edit className="w-3 h-3" />
                       </Button>
@@ -417,7 +419,7 @@ export default function MyTraining() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(training.id)}
-                        className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 p-1 h-8 w-8"
+                        className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 hover:bg-red-500/10 p-1 h-8 w-8"
                       >
                         <Trash2 className="w-3 h-3" />
                       </Button>

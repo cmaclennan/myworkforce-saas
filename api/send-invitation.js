@@ -1,19 +1,37 @@
 import { Resend } from 'resend'
 
-// Initialize Resend client
-const resend = new Resend(import.meta.env.VITE_RESEND_API_KEY)
+const resend = new Resend(process.env.RESEND_API_KEY)
 
-export interface InvitationEmailData {
-  email: string
-  fullName: string
-  role: string
-  signupUrl: string
-}
+export default async function handler(req, res) {
+  // Only allow POST requests
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' })
+  }
 
-export async function sendInvitationEmail(data: InvitationEmailData) {
+  // CORS headers for Vercel
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+
+  // Handle preflight requests
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end()
+  }
+
   try {
-    const { email, fullName, role, signupUrl } = data
-    
+    const { email, fullName, role, signupUrl } = req.body
+
+    // Validate required fields
+    if (!email || !fullName || !role || !signupUrl) {
+      return res.status(400).json({ error: 'Missing required fields' })
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ error: 'Invalid email format' })
+    }
+
     const emailHtml = `
       <!DOCTYPE html>
       <html>
@@ -50,7 +68,7 @@ export async function sendInvitationEmail(data: InvitationEmailData) {
                 <li>Time Clock for tracking your work hours</li>
                 <li>Reference Library with company policies and procedures</li>
                 <li>Your personal documents and training records</li>
-                ${role === 'admin' ? '<li>Admin tools for managing staff and reports</li>' : ''}
+                ${role === 'Administrator' ? '<li>Admin tools for managing staff and reports</li>' : ''}
               </ul>
               <p>If you have any questions, please contact your administrator.</p>
               <p>Welcome to the team!</p>
@@ -65,15 +83,23 @@ export async function sendInvitationEmail(data: InvitationEmailData) {
     `
 
     const result = await resend.emails.send({
-      from: 'H2O Warehouse <noreply@h2owarehouse.com.au>', // You'll need to verify this domain
+      from: 'H2O Warehouse <noreply@h2owarehouse.com.au>',
       to: [email],
       subject: `Welcome to H2O Warehouse - Create Your Account`,
       html: emailHtml,
     })
 
-    return { success: true, messageId: result.data?.id }
+    return res.status(200).json({ 
+      success: true, 
+      messageId: result.data?.id,
+      message: 'Invitation email sent successfully'
+    })
+
   } catch (error) {
     console.error('Error sending invitation email:', error)
-    throw new Error('Failed to send invitation email')
+    return res.status(500).json({ 
+      error: 'Failed to send invitation email',
+      details: error.message 
+    })
   }
 }

@@ -8,7 +8,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { UserPlus, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabaseClient";
-import { sendInvitationEmail } from "../lib/resend";
 import { useAuthV2 } from "../app/AuthProvider";
 
 interface InviteUserDialogProps {
@@ -28,27 +27,39 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
   const inviteMutation = useMutation({
     mutationFn: async (data: { email: string; full_name: string; role: string }) => {
       try {
-        // First, try to send the invitation email
+        // Send invitation email via serverless function
         const signupUrl = `${window.location.origin}/signup`;
-        const emailResult = await sendInvitationEmail({
-          email: data.email,
-          fullName: data.full_name,
-          role: data.role === 'admin' ? 'Administrator' : 'Staff Member',
-          signupUrl: signupUrl
+        const response = await fetch('/api/send-invitation', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: data.email,
+            fullName: data.full_name,
+            role: data.role === 'admin' ? 'Administrator' : 'Staff Member',
+            signupUrl: signupUrl
+          })
         });
 
-        // Create a simple invitation record (we'll create the staff profile when they sign up)
-        // For now, we'll just store the invitation data in a simple way
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to send invitation email');
+        }
+
+        const result = await response.json();
+
+        // Create invitation record and store locally
         const invitationData = {
           email: data.email,
           full_name: data.full_name,
           role: data.role,
           invited_at: new Date().toISOString(),
-          invited_by: user?.id
+          invited_by: user?.id,
+          signup_url: signupUrl
         };
 
         // Store in localStorage as a simple invitation record
-        // In a real app, you might want to create a separate invitations table
         const existingInvitations = JSON.parse(localStorage.getItem('pending_invitations') || '[]');
         existingInvitations.push(invitationData);
         localStorage.setItem('pending_invitations', JSON.stringify(existingInvitations));
@@ -56,7 +67,7 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
         return { 
           success: true, 
           email: data.email, 
-          messageId: emailResult.messageId,
+          messageId: result.messageId,
           message: "Invitation email sent successfully!"
         };
       } catch (error) {
@@ -106,10 +117,10 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
           <div className="py-8 text-center">
             <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-white mb-2">Invitation Sent!</h3>
-            <p className="text-gray-400">
+            <p className="text-gray-400 mb-4">
               Invitation email sent to <strong>{formData.email}</strong>
             </p>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-gray-500">
               They will receive an email with instructions to create their account and join the team.
             </p>
           </div>

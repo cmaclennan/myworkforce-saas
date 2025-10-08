@@ -421,7 +421,7 @@ export default function ManageReferences() {
                                   window.open(doc.file_url, '_blank', 'noopener,noreferrer');
                                 }
                               }}
-                              className="border-gray-600 text-gray-400 hover:text-white hover:border-[#0094da] p-1 h-8 w-8"
+                              className="border-gray-600 text-gray-400 hover:text-[#0094da] hover:border-[#0094da] hover:bg-[#0094da]/10 p-1 h-8 w-8"
                             >
                               <ExternalLink className="w-3 h-3" />
                             </Button>
@@ -430,7 +430,7 @@ export default function ManageReferences() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleEdit(doc)}
-                            className="border-gray-600 text-gray-400 hover:text-white hover:border-[#0094da] p-1 h-8 w-8"
+                            className="border-gray-600 text-gray-400 hover:text-[#0094da] hover:border-[#0094da] hover:bg-[#0094da]/10 p-1 h-8 w-8"
                           >
                             <Edit className="w-3 h-3" />
                           </Button>
@@ -438,7 +438,7 @@ export default function ManageReferences() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleDelete(doc.id)}
-                            className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 p-1 h-8 w-8"
+                            className="border-gray-600 text-gray-400 hover:text-red-400 hover:border-red-500 hover:bg-red-500/10 p-1 h-8 w-8"
                           >
                             <Trash2 className="w-3 h-3" />
                           </Button>

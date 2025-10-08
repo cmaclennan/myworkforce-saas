@@ -19,7 +19,7 @@ export default function Sidebar() {
 
       {user && (
         <>
-          <nav className="p-3 flex-1 overflow-auto">
+          <nav className="p-3 flex-1 overflow-auto scrollbar-hide">
             <p className="px-3 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">My Workspace</p>
             <ul className="mb-4">
               <SidebarItem to="/dashboard" active={isActive('/dashboard')}>Dashboard</SidebarItem>
