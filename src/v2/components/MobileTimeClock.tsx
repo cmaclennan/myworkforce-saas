@@ -28,14 +28,15 @@ export default function MobileTimeClock() {
   }, [])
 
   const clockInMutation = useMutation({
-    mutationFn: createTimeEntry,
+    mutationFn: (clockIn: string) => createTimeEntry(user!.id, clockIn),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['time_entries', user?.id] })
     }
   })
 
   const clockOutMutation = useMutation({
-    mutationFn: updateTimeEntry,
+    mutationFn: ({ entryId, clockOut, totalHours }: { entryId: string, clockOut: string, totalHours: number }) => 
+      updateTimeEntry(entryId, clockOut, totalHours),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['time_entries', user?.id] })
     }
@@ -44,10 +45,7 @@ export default function MobileTimeClock() {
   const handleClockIn = async () => {
     setProcessing(true)
     try {
-      await clockInMutation.mutateAsync({
-        userId: user!.id,
-        clockIn: new Date().toISOString()
-      })
+      await clockInMutation.mutateAsync(new Date().toISOString())
     } catch (error) {
       console.error('Clock in failed:', error)
     }
@@ -69,7 +67,7 @@ export default function MobileTimeClock() {
       const totalHours = totalMinutes / 60
 
       await clockOutMutation.mutateAsync({
-        id: activeEntry.id,
+        entryId: activeEntry.id,
         clockOut: clockOutTime,
         totalHours: parseFloat(totalHours.toFixed(2))
       })
