@@ -8,6 +8,14 @@ export type StaffProfile = {
   department: 'Pool Services' | 'LPG Delivery' | 'Administration' | 'Management' | null
   email: string | null
   full_name: string | null
+  phone?: string | null
+  address?: string | null
+  start_date?: string | null
+  emergency_contact_name?: string | null
+  emergency_contact_phone?: string | null
+  bank_account_name?: string | null
+  bank_bsb?: string | null
+  bank_account_number?: string | null
   status: 'Active' | 'On Leave' | 'Inactive'
 }
 
@@ -31,7 +39,12 @@ export type Document = {
   file_url: string
   expiry_date: string | null
   notes: string | null
+  user_name?: string
   created_at: string
+  staff_profiles?: {
+    full_name: string | null
+    email: string | null
+  } | null
 }
 
 export type TimeEntry = {
@@ -41,6 +54,7 @@ export type TimeEntry = {
   clock_out: string | null
   total_hours: number | null
   notes: string | null
+  user_name?: string
   created_at: string
 }
 
@@ -54,6 +68,10 @@ export type TrainingRecord = {
   expiry_date: string | null
   certificate_number: string | null
   file_url: string | null
+  certificate_url?: string | null
   notes: string | null
+  description?: string | null
+  status?: 'Completed' | 'In Progress' | 'Pending'
+  user_name?: string
   created_at: string
 }

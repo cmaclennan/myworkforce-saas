@@ -9,18 +9,51 @@ import MyTraining from '../features/MyTraining'
 import TimeClock from '../features/TimeClock'
 import Login from '../features/Login'
 import NotFound from '../features/NotFound'
+import Landing from '../features/Landing'
+import StaffManagement from '../features/Admin/StaffManagement'
+import ManageReferences from '../features/Admin/ManageReferences'
+import AllDocuments from '../features/Admin/AllDocuments'
+import PayrollReports from '../features/Admin/PayrollReports'
+import StaffOnboarding from '../features/Admin/StaffOnboarding'
+import ComplianceForms from '../features/Admin/ComplianceForms'
 import { initSentry } from '../lib/sentry'
-import Header from './Header'
+import RootLayout from './RootLayout'
+import '../lib/pwa'
+import RequireAuth from './RequireAuth'
+import RequireAdmin from './RequireAdmin'
 
 initSentry()
 
 const router = createBrowserRouter([
-  { path: '/', element: <Dashboard /> },
-  { path: '/references', element: <References /> },
-  { path: '/my-profile', element: <MyProfile /> },
-  { path: '/my-documents', element: <MyDocuments /> },
-  { path: '/my-training', element: <MyTraining /> },
-  { path: '/time-clock', element: <TimeClock /> },
+  {
+    path: '/',
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <Landing /> },
+      { path: 'references', element: <References /> },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: 'dashboard', element: <Dashboard /> },
+          { path: 'my-profile', element: <MyProfile /> },
+          { path: 'my-documents', element: <MyDocuments /> },
+          { path: 'my-training', element: <MyTraining /> },
+          { path: 'time-clock', element: <TimeClock /> },
+          {
+            element: <RequireAdmin />,
+            children: [
+              { path: 'admin/staff-management', element: <StaffManagement /> },
+              { path: 'admin/manage-references', element: <ManageReferences /> },
+              { path: 'admin/all-documents', element: <AllDocuments /> },
+              { path: 'admin/payroll-reports', element: <PayrollReports /> },
+              { path: 'admin/staff-onboarding', element: <StaffOnboarding /> },
+              { path: 'admin/compliance-forms', element: <ComplianceForms /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   { path: '/login', element: <Login /> },
   { path: '*', element: <NotFound /> },
 ])
@@ -29,10 +62,7 @@ export default function AppV2() {
   return (
     <AppQueryProvider>
       <AuthProvider>
-        <div className="min-h-screen bg-black">
-          <Header />
-          <RouterProvider router={router} />
-        </div>
+        <RouterProvider router={router} />
       </AuthProvider>
     </AppQueryProvider>
   )

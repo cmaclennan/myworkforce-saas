@@ -2,22 +2,28 @@
 
 A comprehensive staff management portal built with React, Supabase, and Vite.
 
+**Built by CODEFORGE 3D**
+
 ## Features
 
 - **Authentication**: Secure login with Supabase Auth
 - **Time Tracking**: Clock in/out functionality with real-time tracking
-- **Document Management**: Upload and manage employee documents
+- **Document Management**: Upload and manage employee documents with file viewing
 - **Training Records**: Track certifications and training completion
-- **Staff Management**: Admin tools for managing employee profiles
-- **Payroll Reports**: Generate time-based payroll summaries
-- **Compliance Forms**: Generate TFN and Super choice forms
-- **Reference Library**: Company document management
+- **Staff Management**: Admin tools for managing employee profiles and invitations
+- **Staff Onboarding**: Complete employee onboarding workflow
+- **Payroll Reports**: Generate time-based payroll summaries with export functionality
+- **Compliance Forms**: Generate professional TFN and Super choice forms
+- **Reference Library**: Company document management with search and filtering
+- **PWA Support**: Mobile-optimized Time Clock and Reference Library with offline capabilities
 
 ## Tech Stack
 
-- **Frontend**: React 18 + Vite
+- **Frontend**: React 18 + TypeScript + Vite
 - **Backend**: Supabase (Database + Auth + Storage)
-- **UI**: Radix UI + Tailwind CSS
+- **UI**: Radix UI + Tailwind CSS + Shadcn/ui
+- **State Management**: TanStack Query (React Query)
+- **PWA**: Vite PWA Plugin + Workbox
 - **Deployment**: Vercel
 
 ## Prerequisites
@@ -51,12 +57,12 @@ A comprehensive staff management portal built with React, Supabase, and Vite.
 
 4. **Database Setup**
    - Create a new Supabase project
-   - Run the SQL schema provided in the migration guide
-   - Set up Row Level Security policies
+   - Run the SQL migration scripts in `db/migrations/` directory
+   - Set up Row Level Security policies as defined in the migrations
 
 5. **Storage Setup**
-   - Create storage buckets: `documents`, `training`, `references`
-   - Configure bucket policies for authenticated users
+   - Create storage buckets: `documents` (private), `training` (private), `references` (public)
+   - Configure bucket policies via Supabase dashboard (see storage-setup.md)
 
 ## Development
 
