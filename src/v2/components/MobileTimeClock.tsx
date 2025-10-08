@@ -6,7 +6,6 @@ import { Clock, LogIn, LogOut as LogOutIcon, History } from 'lucide-react'
 import { format, differenceInMinutes } from 'date-fns'
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import MobileNav from './MobileNav'
 
 export default function MobileTimeClock() {
   const { user } = useAuthV2()
@@ -101,7 +100,6 @@ export default function MobileTimeClock() {
 
   return (
     <div className="min-h-screen bg-black p-4">
-      <MobileNav />
       <div className="max-w-sm mx-auto">
         {/* Header */}
         <div className="text-center mb-8">

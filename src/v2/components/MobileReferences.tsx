@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getFileUrl, parseStorageUrl } from '../lib/storageUtils'
-import MobileNav from './MobileNav'
 
 const categoryColors: Record<string, string> = {
   'Company Policy': 'bg-blue-500/20 text-blue-400 border-blue-500/50',
@@ -64,7 +63,6 @@ export default function MobileReferences() {
 
   return (
     <div className="min-h-screen bg-black text-white p-4">
-      <MobileNav />
       <div className="max-w-sm mx-auto">
         {/* Header */}
         <div className="text-center mb-6">

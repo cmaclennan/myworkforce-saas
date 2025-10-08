@@ -1,9 +1,17 @@
 import { useAuthV2 } from '../app/AuthProvider'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Clock, FileText, GraduationCap, TrendingUp } from 'lucide-react'
+import { useMobile } from '../hooks/useMobile'
 
 export default function Dashboard() {
   const { user } = useAuthV2()
+  const isMobile = useMobile()
+  
+  // Redirect to Time Clock in PWA mode for focused experience
+  const isPWA = window.matchMedia('(display-mode: standalone)').matches
+  if (isPWA && isMobile) {
+    return <Navigate to="/time-clock" replace />
+  }
 
   if (!user) return <div className="min-h-screen flex items-center justify-center bg-black">
     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-[#0094da]" />
