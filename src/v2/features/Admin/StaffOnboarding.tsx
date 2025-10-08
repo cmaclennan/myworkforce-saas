@@ -144,20 +144,8 @@ export default function StaffOnboarding() {
     }
   };
 
-  if (user?.role !== "admin") {
-    return (
-      <div className="min-h-screen bg-black p-6 md:p-8">
-        <div className="max-w-4xl mx-auto">
-          <Card className="bg-[#0a0a0a] border-gray-800">
-            <CardContent className="py-16 text-center">
-              <Shield className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-              <p className="text-gray-400">Admin access required</p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
+  // Allow both admin and staff users to access onboarding
+  // Admin can manage all users, staff can manage their own profile
 
   return (
     <div className="min-h-screen bg-black p-6 md:p-8">
