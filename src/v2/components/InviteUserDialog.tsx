@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { UserPlus, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabaseClient";
+import { sendInvitationEmail } from "../lib/resend";
 
 interface InviteUserDialogProps {
   onInviteSent?: () => void;
@@ -25,36 +26,45 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
   const inviteMutation = useMutation({
     mutationFn: async (data: { email: string; full_name: string; role: string }) => {
       try {
-        // Try to invite user via Supabase Auth
-        const { data: authData, error: authError } = await supabase.auth.admin.inviteUserByEmail(data.email, {
-          data: {
-            full_name: data.full_name,
-            role: data.role
-          }
-        });
-
-        if (authError) {
-          console.log("Admin invite not available, creating placeholder user record");
-        }
-
+        // Generate a unique placeholder user ID for the invitation
+        const placeholderUserId = `invited-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        
         // Create a staff profile record for the invited user
-        // This will be populated when they complete their onboarding
+        // This will be linked to their actual user account when they sign up
         const { error: profileError } = await supabase
           .from('staff_profiles')
           .insert({
-            user_id: authData?.user?.id || `pending-${Date.now()}`, // Use actual user ID or placeholder
+            user_id: placeholderUserId,
             full_name: data.full_name,
             email: data.email,
-            status: 'Active',
+            status: 'Invited',
+            position: data.role === 'admin' ? 'Administrator' : 'Staff Member',
+            department: 'General', // Default department
+            employee_number: `INV-${Date.now()}`, // Temporary employee number
             // Leave other fields empty for them to fill during onboarding
           });
 
         if (profileError) {
           console.error("Error creating staff profile:", profileError);
-          // Don't throw error here as the invitation might still work
+          throw new Error(`Failed to create staff profile: ${profileError.message}`);
         }
 
-        return { success: true, email: data.email, userId: authData?.user?.id };
+        // Send invitation email via Resend
+        const signupUrl = `${window.location.origin}/signup`;
+        const emailResult = await sendInvitationEmail({
+          email: data.email,
+          fullName: data.full_name,
+          role: data.role === 'admin' ? 'Administrator' : 'Staff Member',
+          signupUrl: signupUrl
+        });
+
+        return { 
+          success: true, 
+          email: data.email, 
+          userId: placeholderUserId,
+          messageId: emailResult.messageId,
+          message: "Invitation email sent successfully!"
+        };
       } catch (error) {
         console.error("Invitation error:", error);
         throw error;
@@ -84,23 +94,29 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
           Invite Staff Member
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-[#0a0a0a] border-gray-800 text-white">
+      <DialogContent 
+        className="bg-[#0a0a0a] border-gray-800 text-white"
+        aria-describedby="invite-dialog-description"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="w-5 h-5" />
             Invite New Staff Member
           </DialogTitle>
         </DialogHeader>
+        <div id="invite-dialog-description" className="sr-only">
+          Dialog for inviting a new staff member to the H2O Warehouse team
+        </div>
 
         {inviteSent ? (
           <div className="py-8 text-center">
             <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-white mb-2">Invitation Sent!</h3>
             <p className="text-gray-400">
-              An invitation has been sent to <strong>{formData.email}</strong>
+              Invitation email sent to <strong>{formData.email}</strong>
             </p>
             <p className="text-sm text-gray-500 mt-2">
-              They will receive an email with instructions to join the team.
+              They will receive an email with instructions to create their account and join the team.
             </p>
           </div>
         ) : (
@@ -108,7 +124,7 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
             <Alert className="bg-blue-500/10 border-blue-500/50">
               <Mail className="w-4 h-4 text-blue-400" />
               <AlertDescription className="text-blue-200">
-                The invited user will receive an email with a link to create their account and set their password.
+                An invitation email will be sent to the user with instructions to create their account and join the team.
               </AlertDescription>
             </Alert>
 

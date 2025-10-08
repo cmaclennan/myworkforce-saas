@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { Link } from 'react-router-dom'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -36,9 +37,18 @@ export default function Login() {
           <input className="w-full mb-4 bg-transparent border border-gray-700 rounded px-3 py-2" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
           <label className="block text-sm mb-2">Password</label>
           <input className="w-full mb-6 bg-transparent border border-gray-700 rounded px-3 py-2" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-          <button disabled={loading} className="w-full bg-sky-600 hover:bg-sky-700 rounded py-2">
+          <button disabled={loading} className="w-full bg-[#0094da] hover:bg-[#0094da]/80 rounded py-2 mb-4">
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
+          
+          <div className="text-center">
+            <Link 
+              to="/signup" 
+              className="text-[#0094da] hover:text-[#0094da]/80 text-sm"
+            >
+              Need an account? Sign up
+            </Link>
+          </div>
         </form>
       </div>
     </div>

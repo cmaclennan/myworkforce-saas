@@ -8,6 +8,7 @@ import MyDocuments from '../features/MyDocuments'
 import MyTraining from '../features/MyTraining'
 import TimeClock from '../features/TimeClock'
 import Login from '../features/Login'
+import Signup from '../features/Signup'
 import NotFound from '../features/NotFound'
 import Landing from '../features/Landing'
 import StaffManagement from '../features/Admin/StaffManagement'
@@ -55,6 +56,7 @@ const router = createBrowserRouter([
     ],
   },
   { path: '/login', element: <Login /> },
+  { path: '/signup', element: <Signup /> },
   { path: '*', element: <NotFound /> },
 ])
 
