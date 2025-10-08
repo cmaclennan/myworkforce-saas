@@ -30,6 +30,7 @@ export default function Sidebar() {
               <SidebarItem to="/my-documents" active={isActive('/my-documents')}>My Documents</SidebarItem>
               <SidebarItem to="/my-training" active={isActive('/my-training')}>My Training</SidebarItem>
               <SidebarItem to="/time-clock" active={isActive('/time-clock')}>Time Clock</SidebarItem>
+              <SidebarItem to="/time-off" active={isActive('/time-off')}>Time Off</SidebarItem>
               <SidebarItem to="/references" active={isActive('/references')}>Reference Library</SidebarItem>
             </ul>
 
@@ -42,6 +43,7 @@ export default function Sidebar() {
                   <SidebarItem to="/admin/compliance-forms" active={isActive('/admin/compliance-forms')}>Compliance Forms</SidebarItem>
                   <SidebarItem to="/admin/all-documents" active={isActive('/admin/all-documents')}>All Documents</SidebarItem>
                   <SidebarItem to="/admin/payroll-reports" active={isActive('/admin/payroll-reports')}>Payroll Reports</SidebarItem>
+                  <SidebarItem to="/admin/time-off-management" active={isActive('/admin/time-off-management')}>Time Off Management</SidebarItem>
                   <SidebarItem to="/admin/manage-references" active={isActive('/admin/manage-references')}>Manage References</SidebarItem>
                 </ul>
               </>

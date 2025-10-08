@@ -7,6 +7,7 @@ import MyProfile from '../features/MyProfile'
 import MyDocuments from '../features/MyDocuments'
 import MyTraining from '../features/MyTraining'
 import TimeClock from '../features/TimeClock'
+import TimeOff from '../features/TimeOff'
 import Login from '../features/Login'
 import Signup from '../features/Signup'
 import NotFound from '../features/NotFound'
@@ -17,6 +18,7 @@ import AllDocuments from '../features/Admin/AllDocuments'
 import PayrollReports from '../features/Admin/PayrollReports'
 import StaffOnboarding from '../features/Admin/StaffOnboarding'
 import ComplianceForms from '../features/Admin/ComplianceForms'
+import TimeOffManagement from '../features/Admin/TimeOffManagement'
 import { initSentry } from '../lib/sentry'
 import RootLayout from './RootLayout'
 import '../lib/pwa'
@@ -40,6 +42,7 @@ const router = createBrowserRouter([
           { path: 'my-documents', element: <MyDocuments /> },
           { path: 'my-training', element: <MyTraining /> },
           { path: 'time-clock', element: <TimeClock /> },
+          { path: 'time-off', element: <TimeOff /> },
           {
             element: <RequireAdmin />,
             children: [
@@ -49,6 +52,7 @@ const router = createBrowserRouter([
               { path: 'admin/payroll-reports', element: <PayrollReports /> },
               { path: 'admin/staff-onboarding', element: <StaffOnboarding /> },
               { path: 'admin/compliance-forms', element: <ComplianceForms /> },
+              { path: 'admin/time-off-management', element: <TimeOffManagement /> },
             ],
           },
         ],

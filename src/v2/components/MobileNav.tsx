@@ -40,6 +40,7 @@ export default function MobileNav() {
     { to: '/dashboard', icon: Home, label: 'Dashboard' },
     { to: '/my-profile', icon: User, label: 'My Profile' },
     { to: '/time-clock', icon: Clock, label: 'Time Clock' },
+    { to: '/time-off', icon: Calendar, label: 'Time Off' },
     { to: '/references', icon: BookOpen, label: 'References' },
     { to: '/my-documents', icon: FileText, label: 'My Documents' },
     { to: '/my-training', icon: GraduationCap, label: 'My Training' },
@@ -56,6 +57,7 @@ export default function MobileNav() {
     { to: '/admin/compliance-forms', icon: FileCheck, label: 'Compliance Forms' },
     { to: '/admin/all-documents', icon: FileText, label: 'All Documents' },
     { to: '/admin/payroll-reports', icon: BarChart3, label: 'Payroll Reports' },
+    { to: '/admin/time-off-management', icon: Calendar, label: 'Time Off Management' },
     { to: '/admin/manage-references', icon: Shield, label: 'Manage References' },
   ] : []
 
