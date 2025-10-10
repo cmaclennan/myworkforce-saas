@@ -109,7 +109,7 @@ export default function Signup() {
             email: invitation.email,
             status: 'Active',
             position: invitation.role === 'admin' ? 'Administrator' : 'Staff Member',
-            department: 'General',
+            department: 'Pool Services',
             employee_number: `EMP-${Date.now()}`
           })
 
