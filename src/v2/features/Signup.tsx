@@ -101,6 +101,7 @@ export default function Signup() {
 
       if (authData.user) {
         // Create the staff profile with the actual user ID
+        // Note: department will be set by admin later in Staff Management
         const { error: profileError } = await supabase
           .from('staff_profiles')
           .insert({
@@ -109,7 +110,6 @@ export default function Signup() {
             email: invitation.email,
             status: 'Active',
             position: invitation.role === 'admin' ? 'Administrator' : 'Staff Member',
-            department: 'Pool Services',
             employee_number: `EMP-${Date.now()}`
           })
 

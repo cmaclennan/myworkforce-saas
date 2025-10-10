@@ -13,22 +13,30 @@ CREATE TABLE IF NOT EXISTS public.invitations (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Create index for faster lookups
-CREATE INDEX idx_invitations_email ON public.invitations(email);
-CREATE INDEX idx_invitations_token ON public.invitations(token);
+-- Create indexes for faster lookups (if they don't exist)
+CREATE INDEX IF NOT EXISTS idx_invitations_email ON public.invitations(email);
+CREATE INDEX IF NOT EXISTS idx_invitations_token ON public.invitations(token);
 
 -- RLS policies
 ALTER TABLE public.invitations ENABLE ROW LEVEL SECURITY;
 
--- Allow anyone to view invitations (needed for signup validation)
+-- Drop existing policies if they exist
+DROP POLICY IF EXISTS "Anyone can view invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Authenticated users can create invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Anyone can update invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Admins can view all invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Admins can create invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Admins can update invitations" ON public.invitations;
+DROP POLICY IF EXISTS "Anyone can view invitation by token" ON public.invitations;
+DROP POLICY IF EXISTS "Anyone can mark invitation as used" ON public.invitations;
+
+-- Create new policies
 CREATE POLICY "Anyone can view invitations" ON public.invitations
   FOR SELECT USING (true);
 
--- Allow authenticated users to create invitations (admins will create them)
 CREATE POLICY "Authenticated users can create invitations" ON public.invitations
   FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
 
--- Allow anyone to update invitations (needed for marking as used during signup)
 CREATE POLICY "Anyone can update invitations" ON public.invitations
   FOR UPDATE USING (NOT used AND expires_at > NOW());
 
