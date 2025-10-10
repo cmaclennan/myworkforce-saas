@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DollarSign, Download, Calendar as CalendarIcon } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { DollarSign, Download, Calendar as CalendarIcon, ChevronDown, ChevronRight, Clock } from "lucide-react";
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import { useAuthV2 } from "../../app/AuthProvider";
 import { listAllTimeEntries } from "../../entities/time";
@@ -88,17 +89,17 @@ export default function PayrollReports() {
 
   const calculatePayrollData = () => {
     const filtered = getFilteredEntries();
-    const userTotals: Record<string, { total_hours: number; entries: number }> = {};
+    const userTotals: Record<string, { total_hours: number; entries: any[] }> = {};
 
     filtered.forEach(entry => {
       if (!userTotals[entry.user_id]) {
         userTotals[entry.user_id] = {
           total_hours: 0,
-          entries: 0
+          entries: []
         };
       }
       userTotals[entry.user_id].total_hours += entry.total_hours || 0;
-      userTotals[entry.user_id].entries += 1;
+      userTotals[entry.user_id].entries.push(entry);
     });
 
     return Object.entries(userTotals).map(([userId, data]) => {
@@ -109,7 +110,8 @@ export default function PayrollReports() {
         employeeNumber: profile?.employee_number || "N/A",
         department: profile?.department || "N/A",
         totalHours: data.total_hours,
-        entries: data.entries
+        entries: data.entries,
+        entryCount: data.entries.length
       };
     }).sort((a, b) => b.totalHours - a.totalHours);
   };
@@ -124,7 +126,7 @@ export default function PayrollReports() {
       d.employeeNumber,
       d.department,
       d.totalHours.toFixed(2),
-      d.entries
+      d.entryCount
     ]);
 
     const csv = [
@@ -270,24 +272,52 @@ export default function PayrollReports() {
           <CardContent>
             <div className="space-y-3">
               {payrollData.map((data) => (
-                <div
-                  key={data.userId}
-                  className="flex items-center justify-between p-4 bg-black/50 rounded-lg hover:bg-black/70 transition-colors"
-                >
-                  <div>
-                    <p className="text-white font-medium">{data.userName}</p>
-                    <div className="flex gap-3 text-sm text-gray-400 mt-1">
-                      <span>#{data.employeeNumber}</span>
-                      <span>•</span>
-                      <span>{data.department}</span>
-                      <span>•</span>
-                      <span>{data.entries} shift{data.entries !== 1 ? 's' : ''}</span>
-                    </div>
+                <Collapsible key={data.userId}>
+                  <div className="bg-black/50 rounded-lg hover:bg-black/70 transition-colors">
+                    <CollapsibleTrigger className="w-full">
+                      <div className="flex items-center justify-between p-4">
+                        <div className="flex items-center gap-3">
+                          <ChevronRight className="w-4 h-4 text-gray-400 transition-transform [[data-state=open]_&]:rotate-90" />
+                          <div className="text-left">
+                            <p className="text-white font-medium">{data.userName}</p>
+                            <div className="flex gap-3 text-sm text-gray-400 mt-1">
+                              <span>#{data.employeeNumber}</span>
+                              <span>•</span>
+                              <span>{data.department}</span>
+                              <span>•</span>
+                              <span>{data.entryCount} shift{data.entryCount !== 1 ? 's' : ''}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[#0094da] font-bold text-lg">{data.totalHours.toFixed(2)}h</p>
+                        </div>
+                      </div>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="px-4 pb-4 space-y-2 border-t border-gray-800 pt-3 mt-2">
+                        {data.entries.map((entry: any) => (
+                          <div key={entry.id} className="flex items-center justify-between p-3 bg-gray-900/50 rounded text-sm">
+                            <div className="flex items-center gap-3">
+                              <Clock className="w-4 h-4 text-gray-500" />
+                              <div>
+                                <p className="text-white">
+                                  {format(new Date(entry.clock_in), "MMM d, yyyy")}
+                                </p>
+                                <p className="text-gray-400 text-xs">
+                                  {format(new Date(entry.clock_in), "h:mm a")} - {format(new Date(entry.clock_out), "h:mm a")}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-[#a6ce39] font-semibold">{entry.total_hours?.toFixed(2)}h</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CollapsibleContent>
                   </div>
-                  <div className="text-right">
-                    <p className="text-[#0094da] font-bold text-lg">{data.totalHours.toFixed(2)}h</p>
-                  </div>
-                </div>
+                </Collapsible>
               ))}
 
               {payrollData.length === 0 && (
