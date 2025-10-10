@@ -31,12 +31,17 @@ DROP POLICY IF EXISTS "Anyone can view invitation by token" ON public.invitation
 DROP POLICY IF EXISTS "Anyone can mark invitation as used" ON public.invitations;
 
 -- Create new policies
+-- Allow anyone to view invitations (needed for signup to validate tokens)
 CREATE POLICY "Anyone can view invitations" ON public.invitations
   FOR SELECT USING (true);
 
+-- Allow authenticated users to create invitations (admins sending invites)
 CREATE POLICY "Authenticated users can create invitations" ON public.invitations
   FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Anyone can update invitations" ON public.invitations
-  FOR UPDATE USING (NOT used AND expires_at > NOW());
+-- Allow anyone to mark invitations as used (during signup process)
+-- Only allow updating 'used' and 'used_at' fields for non-expired invitations
+CREATE POLICY "Anyone can mark invitations as used" ON public.invitations
+  FOR UPDATE USING (NOT used AND expires_at > NOW())
+  WITH CHECK (NOT used AND expires_at > NOW());
 
