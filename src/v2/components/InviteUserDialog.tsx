@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { UserPlus, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "../lib/supabaseClient";
+import { createInvitation } from "../entities/invitations";
 import { useAuthV2 } from "../app/AuthProvider";
 
 interface InviteUserDialogProps {
@@ -27,8 +27,11 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
   const inviteMutation = useMutation({
     mutationFn: async (data: { email: string; full_name: string; role: string }) => {
       try {
-        // Send invitation email via serverless function
-        const signupUrl = `${window.location.origin}/signup`;
+        // Create invitation record in database
+        const invitation = await createInvitation(data.email, data.full_name, data.role);
+        
+        // Send invitation email via serverless function with token
+        const signupUrl = `${window.location.origin}/signup?token=${invitation.token}`;
         const response = await fetch('/api/send-invitation', {
           method: 'POST',
           headers: {
@@ -48,21 +51,6 @@ export default function InviteUserDialog({ onInviteSent }: InviteUserDialogProps
         }
 
         const result = await response.json();
-
-        // Create invitation record and store locally
-        const invitationData = {
-          email: data.email,
-          full_name: data.full_name,
-          role: data.role,
-          invited_at: new Date().toISOString(),
-          invited_by: user?.id,
-          signup_url: signupUrl
-        };
-
-        // Store in localStorage as a simple invitation record
-        const existingInvitations = JSON.parse(localStorage.getItem('pending_invitations') || '[]');
-        existingInvitations.push(invitationData);
-        localStorage.setItem('pending_invitations', JSON.stringify(existingInvitations));
 
         return { 
           success: true, 

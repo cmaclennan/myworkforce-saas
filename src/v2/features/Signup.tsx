@@ -1,14 +1,52 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useState, useEffect } from 'react'
 import { supabase } from '../lib/supabaseClient'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { getInvitationByToken, markInvitationUsed } from '../entities/invitations'
 
 export default function Signup() {
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const [invitationToken, setInvitationToken] = useState<string | null>(null)
+  const [invitationLoading, setInvitationLoading] = useState(true)
+
+  // Load invitation from URL token
+  useEffect(() => {
+    const loadInvitation = async () => {
+      const token = searchParams.get('token')
+      
+      if (!token) {
+        setError('No invitation token found. Please use the invitation link from your email.')
+        setInvitationLoading(false)
+        return
+      }
+
+      try {
+        const invitation = await getInvitationByToken(token)
+        
+        if (!invitation) {
+          setError('This invitation is invalid, expired, or has already been used.')
+          setInvitationLoading(false)
+          return
+        }
+
+        // Pre-fill email from invitation
+        setEmail(invitation.email)
+        setInvitationToken(token)
+        setInvitationLoading(false)
+      } catch (err) {
+        console.error('Error loading invitation:', err)
+        setError('Failed to load invitation. Please try again or contact your administrator.')
+        setInvitationLoading(false)
+      }
+    }
+
+    loadInvitation()
+  }, [searchParams])
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -29,25 +67,30 @@ export default function Signup() {
       return
     }
 
+    if (!invitationToken) {
+      setError('No valid invitation found. Please use the invitation link from your email.')
+      setLoading(false)
+      return
+    }
+
     try {
-      // Check if user has an invitation in localStorage
-      const pendingInvitations = JSON.parse(localStorage.getItem('pending_invitations') || '[]')
-      const invitation = pendingInvitations.find((inv: any) => inv.email === email)
+      // Get invitation details again to ensure it's still valid
+      const invitation = await getInvitationByToken(invitationToken)
 
       if (!invitation) {
-        setError('No invitation found for this email address. Please contact your administrator.')
+        setError('This invitation is no longer valid. Please contact your administrator.')
         setLoading(false)
         return
       }
 
       // Create the user account
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
+        email: invitation.email,
         password,
         options: {
           data: {
             full_name: invitation.full_name,
-            role: invitation.role || 'staff'
+            role: invitation.role
           }
         }
       })
@@ -63,7 +106,7 @@ export default function Signup() {
           .insert({
             user_id: authData.user.id,
             full_name: invitation.full_name,
-            email: email,
+            email: invitation.email,
             status: 'Active',
             position: invitation.role === 'admin' ? 'Administrator' : 'Staff Member',
             department: 'General',
@@ -72,12 +115,11 @@ export default function Signup() {
 
         if (profileError) {
           console.error('Error creating staff profile:', profileError)
-          // Don't throw error here as the account was created successfully
-        } else {
-          // Remove the invitation from localStorage
-          const updatedInvitations = pendingInvitations.filter((inv: any) => inv.email !== email)
-          localStorage.setItem('pending_invitations', JSON.stringify(updatedInvitations))
+          throw new Error('Failed to create staff profile: ' + profileError.message)
         }
+
+        // Mark invitation as used
+        await markInvitationUsed(invitationToken)
 
         setSuccess(true)
       }
@@ -113,6 +155,14 @@ export default function Signup() {
     )
   }
 
+  if (invitationLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-[#0094da]" />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
@@ -122,21 +172,23 @@ export default function Signup() {
           <p className="text-gray-400">Create your account</p>
         </div>
         <form onSubmit={onSubmit} className="border border-gray-800 p-6 rounded-md">
-          {error && <div className="text-red-400 text-sm mb-3">{error}</div>}
+          {error && <div className="text-red-400 text-sm mb-3 p-3 bg-red-900/20 border border-red-800 rounded">{error}</div>}
           
-          <div className="mb-4 p-3 bg-blue-900/20 border border-blue-800 rounded">
-            <p className="text-blue-400 text-sm">
-              You must have been invited by an administrator to create an account.
-            </p>
-          </div>
+          {invitationToken && (
+            <div className="mb-4 p-3 bg-green-900/20 border border-green-800 rounded">
+              <p className="text-green-400 text-sm">
+                ✓ Valid invitation found. Please create your password to complete your account setup.
+              </p>
+            </div>
+          )}
 
           <label className="block text-sm mb-2">Email</label>
           <input 
-            className="w-full mb-4 bg-transparent border border-gray-700 rounded px-3 py-2" 
+            className="w-full mb-4 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-gray-400" 
             type="email" 
             value={email} 
-            onChange={e => setEmail(e.target.value)} 
-            required 
+            readOnly
+            disabled
             placeholder="your.email@company.com"
           />
           
@@ -161,8 +213,8 @@ export default function Signup() {
           />
           
           <button 
-            disabled={loading} 
-            className="w-full bg-[#0094da] hover:bg-[#0094da]/80 rounded py-2 mb-4"
+            disabled={loading || !invitationToken} 
+            className="w-full bg-[#0094da] hover:bg-[#0094da]/80 disabled:bg-gray-600 disabled:cursor-not-allowed rounded py-2 mb-4"
           >
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
