@@ -72,20 +72,37 @@ export default function StaffOnboarding() {
   });
 
   const loadData = useCallback(async () => {
-    const targetUserId = selectedUserId || userId;
+    // For staff users, automatically use their own user ID
+    const targetUserId = user?.role === 'staff' ? user.id : (selectedUserId || userId);
     
     if (targetUserId) {
       // For admins, they can view any user's onboarding
       // For staff, they can only view their own onboarding
       if (user?.role === 'admin' || (user?.role === 'staff' && targetUserId === user.id)) {
-        const target = allUsers.find(u => u.id === targetUserId);
-        setTargetUser(target);
-
-        const userProfile = allProfiles.find(p => p.user_id === targetUserId);
-        if (userProfile) {
-          setProfile(prevProfile => ({ ...prevProfile, ...userProfile }));
+        // For staff, fetch their own profile directly
+        if (user?.role === 'staff') {
+          const { data: staffProfile, error } = await supabase
+            .from('staff_profiles')
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          
+          if (staffProfile) {
+            setProfile(prevProfile => ({ ...prevProfile, ...staffProfile }));
+          } else {
+            setProfile(prevProfile => ({ ...prevProfile, user_id: user.id }));
+          }
         } else {
-          setProfile(prevProfile => ({ ...prevProfile, user_id: targetUserId }));
+          // For admins, use the pre-loaded data
+          const target = allUsers.find(u => u.id === targetUserId);
+          setTargetUser(target);
+
+          const userProfile = allProfiles.find(p => p.user_id === targetUserId);
+          if (userProfile) {
+            setProfile(prevProfile => ({ ...prevProfile, ...userProfile }));
+          } else {
+            setProfile(prevProfile => ({ ...prevProfile, user_id: targetUserId }));
+          }
         }
       }
     }
