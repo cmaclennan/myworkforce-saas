@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Users, Search, UserPlus, Mail, Phone, Calendar as CalendarIcon } from "lucide-react";
+import { Users, Search, UserPlus, Mail, Phone, Calendar as CalendarIcon, UserMinus, UserCheck, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useAuthV2 } from "../../app/AuthProvider";
 import { listAllProfiles } from "../../entities/profiles";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabaseClient";
 import { useNavigate } from "react-router-dom";
 import InviteUserDialog from "../../components/InviteUserDialog";
@@ -59,6 +59,47 @@ export default function StaffManagement() {
 
   const getProfileForUser = (userId: string) => {
     return profiles.find(p => p.user_id === userId);
+  };
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ userId, status }: { userId: string; status: string }) => {
+      const { error } = await supabase
+        .from('staff_profiles')
+        .update({ status })
+        .eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profiles', 'all'] });
+    }
+  });
+
+  const deleteProfileMutation = useMutation({
+    mutationFn: async ({ userId }: { userId: string }) => {
+      const { error } = await supabase
+        .from('staff_profiles')
+        .delete()
+        .eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profiles', 'all'] });
+      queryClient.invalidateQueries({ queryKey: ['users', 'all'] });
+    }
+  });
+
+  const handleDeactivate = async (userId: string) => {
+    if (!confirm('Deactivate this staff member? They will appear as Inactive.')) return;
+    await updateStatusMutation.mutateAsync({ userId, status: 'Inactive' });
+  };
+
+  const handleReactivate = async (userId: string) => {
+    await updateStatusMutation.mutateAsync({ userId, status: 'Active' });
+  };
+
+  const handleDeleteProfile = async (userId: string) => {
+    if (!confirm('Permanently delete this staff profile? This cannot be undone.')) return;
+    await deleteProfileMutation.mutateAsync({ userId });
   };
 
   const filteredStaff = users.filter(member => {
@@ -185,13 +226,46 @@ export default function StaffManagement() {
                         </div>
                       </div>
                     </div>
-                    <Button 
-                      variant="outline" 
-                      className="border-gray-700 text-gray-400 hover:text-white hover:border-[#0094da]"
-                      onClick={() => handleViewProfile(member.id)}
-                    >
-                      View Profile
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      {profile?.status === 'Active' ? (
+                        <Button
+                          variant="outline"
+                          className="border-gray-700 text-gray-400 hover:text-white hover:border-yellow-500"
+                          onClick={() => handleDeactivate(member.id)}
+                          disabled={updateStatusMutation.isPending}
+                          title="Deactivate"
+                        >
+                          <UserMinus className="w-4 h-4 mr-2" /> Deactivate
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          className="border-gray-700 text-gray-400 hover:text-white hover:border-green-500"
+                          onClick={() => handleReactivate(member.id)}
+                          disabled={updateStatusMutation.isPending}
+                          title="Reactivate"
+                        >
+                          <UserCheck className="w-4 h-4 mr-2" /> Reactivate
+                        </Button>
+                      )}
+                      <Button 
+                        variant="outline" 
+                        className="border-gray-700 text-gray-400 hover:text-white hover:border-[#0094da]"
+                        onClick={() => handleViewProfile(member.id)}
+                        title="View Profile"
+                      >
+                        View Profile
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="border-gray-700 text-gray-400 hover:text-red-400 hover:border-red-600"
+                        onClick={() => handleDeleteProfile(member.id)}
+                        disabled={deleteProfileMutation.isPending}
+                        title="Delete Profile"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
