@@ -25,7 +25,7 @@ export default function Sidebar() {
               <SidebarItem to="/dashboard" active={isActive('/dashboard')}>Dashboard</SidebarItem>
               <SidebarItem to="/my-profile" active={isActive('/my-profile')}>My Profile</SidebarItem>
               {user.role === 'staff' && (
-                <SidebarItem to="/admin/staff-onboarding" active={isActive('/admin/staff-onboarding')}>My Onboarding</SidebarItem>
+                <SidebarItem to="/my-onboarding" active={isActive('/my-onboarding')}>My Onboarding</SidebarItem>
               )}
               <SidebarItem to="/my-documents" active={isActive('/my-documents')}>My Documents</SidebarItem>
               <SidebarItem to="/my-training" active={isActive('/my-training')}>My Training</SidebarItem>

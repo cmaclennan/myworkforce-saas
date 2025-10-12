@@ -41,6 +41,8 @@ const router = createBrowserRouter([
           { path: 'my-profile', element: <MyProfile /> },
           { path: 'my-documents', element: <MyDocuments /> },
           { path: 'my-training', element: <MyTraining /> },
+          // Staff-accessible onboarding route (uses internal role checks)
+          { path: 'my-onboarding', element: <StaffOnboarding /> },
           { path: 'time-clock', element: <TimeClock /> },
           { path: 'time-off', element: <TimeOff /> },
           {
