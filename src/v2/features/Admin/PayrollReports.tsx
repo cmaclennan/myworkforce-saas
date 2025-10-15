@@ -8,13 +8,18 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { DollarSign, Download, Calendar as CalendarIcon, ChevronDown, ChevronRight, Clock } from "lucide-react";
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import { useAuthV2 } from "../../app/AuthProvider";
-import { listAllTimeEntries } from "../../entities/time";
+import { listAllTimeEntries, adminUpdateTimeEntry } from "../../entities/time";
 import { listAllProfiles } from "../../entities/profiles";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabaseClient";
 
 export default function PayrollReports() {
   const { user } = useAuthV2();
+  const queryClient = useQueryClient();
+  const [editEntry, setEditEntry] = useState<any | null>(null);
+  const [editClockIn, setEditClockIn] = useState("");
+  const [editClockOut, setEditClockOut] = useState("");
+  const [editNotes, setEditNotes] = useState("");
   const [reportType, setReportType] = useState("this_week");
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
@@ -114,6 +119,43 @@ export default function PayrollReports() {
         entryCount: data.entries.length
       };
     }).sort((a, b) => b.totalHours - a.totalHours);
+  };
+
+  const openEditModal = (entry: any) => {
+    setEditEntry(entry);
+    // Convert ISO to input datetime-local value (YYYY-MM-DDTHH:mm)
+    const toLocalInput = (iso?: string | null) => iso ? new Date(iso).toISOString().slice(0,16) : "";
+    setEditClockIn(toLocalInput(entry.clock_in));
+    setEditClockOut(toLocalInput(entry.clock_out));
+    setEditNotes(entry.notes || "");
+  };
+
+  const closeEditModal = () => {
+    setEditEntry(null);
+    setEditClockIn("");
+    setEditClockOut("");
+    setEditNotes("");
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editEntry) return;
+    // Compute total hours if both times present
+    let totalHours: number | null = null;
+    if (editClockIn && editClockOut) {
+      const start = new Date(editClockIn);
+      const end = new Date(editClockOut);
+      const ms = end.getTime() - start.getTime();
+      totalHours = Math.max(0, Math.round((ms / (1000*60*60)) * 100) / 100);
+    }
+    await adminUpdateTimeEntry(editEntry.id, {
+      clock_in: editClockIn ? new Date(editClockIn).toISOString() : undefined,
+      clock_out: editClockOut ? new Date(editClockOut).toISOString() : null,
+      notes: editNotes,
+      total_hours: totalHours ?? undefined,
+    });
+    queryClient.invalidateQueries({ queryKey: ['time_entries', 'all'] });
+    // Optimistic close; data will refresh on next query invalidation if needed
+    closeEditModal();
   };
 
   const exportToCSV = () => {
@@ -309,8 +351,15 @@ export default function PayrollReports() {
                                 </p>
                               </div>
                             </div>
-                            <div className="text-right">
+                            <div className="flex items-center gap-3">
                               <p className="text-[#a6ce39] font-semibold">{entry.total_hours?.toFixed(2)}h</p>
+                              <Button
+                                variant="outline"
+                                className="border-gray-700 text-gray-400 hover:text-white hover:border-[#0094da] hover:bg-gray-900/60"
+                                onClick={() => openEditModal(entry)}
+                              >
+                                Edit
+                              </Button>
                             </div>
                           </div>
                         ))}
@@ -329,7 +378,59 @@ export default function PayrollReports() {
             </div>
           </CardContent>
         </Card>
+
+        <EditEntryModal
+          open={!!editEntry}
+          onClose={closeEditModal}
+          clockIn={editClockIn}
+          setClockIn={setEditClockIn}
+          clockOut={editClockOut}
+          setClockOut={setEditClockOut}
+          notes={editNotes}
+          setNotes={setEditNotes}
+          onSave={handleSaveEdit}
+        />
       </div>
     </div>
   );
+}
+
+// Simple inline modal (dialog) for editing time entries
+function EditEntryModal({
+  open,
+  onClose,
+  clockIn,
+  setClockIn,
+  clockOut,
+  setClockOut,
+  notes,
+  setNotes,
+  onSave
+}: any) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+      <div className="w-full max-w-md bg-[#0a0a0a] border border-gray-800 rounded p-6">
+        <h3 className="text-white font-semibold mb-4">Edit Time Entry</h3>
+        <div className="space-y-4">
+          <div>
+            <Label className="text-gray-400">Clock In</Label>
+            <Input type="datetime-local" value={clockIn} onChange={(e) => setClockIn(e.target.value)} className="bg-black/50 border-gray-700 text-white mt-1" />
+          </div>
+          <div>
+            <Label className="text-gray-400">Clock Out</Label>
+            <Input type="datetime-local" value={clockOut} onChange={(e) => setClockOut(e.target.value)} className="bg-black/50 border-gray-700 text-white mt-1" />
+          </div>
+          <div>
+            <Label className="text-gray-400">Notes</Label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes" className="bg-black/50 border-gray-700 text-white mt-1" />
+          </div>
+        </div>
+        <div className="mt-6 flex justify-end gap-3">
+          <Button variant="outline" className="border-gray-700 text-gray-400 hover:text-white hover:border-gray-500 hover:bg-gray-900/60" onClick={onClose}>Cancel</Button>
+          <Button className="bg-[#0094da] hover:bg-[#0094da]/80" onClick={onSave}>Save Changes</Button>
+        </div>
+      </div>
+    </div>
+  )
 }

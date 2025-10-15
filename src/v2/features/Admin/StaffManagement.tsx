@@ -230,7 +230,7 @@ export default function StaffManagement() {
                       {profile?.status === 'Active' ? (
                         <Button
                           variant="outline"
-                          className="border-gray-700 text-gray-400 hover:text-white hover:border-yellow-500"
+                          className="border-gray-700 text-gray-400 hover:text-white hover:border-yellow-500 hover:bg-gray-900/60"
                           onClick={() => handleDeactivate(member.id)}
                           disabled={updateStatusMutation.isPending}
                           title="Deactivate"
@@ -240,7 +240,7 @@ export default function StaffManagement() {
                       ) : (
                         <Button
                           variant="outline"
-                          className="border-gray-700 text-gray-400 hover:text-white hover:border-green-500"
+                          className="border-gray-700 text-gray-400 hover:text-white hover:border-green-500 hover:bg-gray-900/60"
                           onClick={() => handleReactivate(member.id)}
                           disabled={updateStatusMutation.isPending}
                           title="Reactivate"
@@ -250,7 +250,7 @@ export default function StaffManagement() {
                       )}
                       <Button 
                         variant="outline" 
-                        className="border-gray-700 text-gray-400 hover:text-white hover:border-[#0094da]"
+                        className="border-gray-700 text-gray-400 hover:text-white hover:border-[#0094da] hover:bg-gray-900/60"
                         onClick={() => handleViewProfile(member.id)}
                         title="View Profile"
                       >

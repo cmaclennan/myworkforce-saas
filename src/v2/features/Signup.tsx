@@ -118,8 +118,21 @@ export default function Signup() {
           throw new Error('Failed to create staff profile: ' + profileError.message)
         }
 
-        // Mark invitation as used
-        await markInvitationUsed(invitationToken)
+        // Mark invitation as used via serverless function to avoid RLS edge cases
+        try {
+          const resp = await fetch('/api/mark-invitation-used', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: invitationToken })
+          })
+          if (!resp.ok) {
+            const j = await resp.json().catch(() => ({}))
+            throw new Error(j.error || 'Failed to mark invitation used')
+          }
+        } catch (e) {
+          console.error('Failed to mark invitation used:', e)
+          // Non-fatal: account is created and profile inserted; proceed
+        }
 
         setSuccess(true)
       }

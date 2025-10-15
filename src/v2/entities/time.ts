@@ -40,3 +40,17 @@ export async function listAllTimeEntries(): Promise<TimeEntry[]> {
   if (error) throw error
   return (data ?? []) as TimeEntry[]
 }
+
+export async function adminUpdateTimeEntry(
+  entryId: UUID,
+  updates: Partial<Pick<TimeEntry, 'clock_in' | 'clock_out' | 'notes' | 'total_hours'>>
+): Promise<TimeEntry> {
+  const { data, error } = await supabase
+    .from('time_entries')
+    .update(updates)
+    .eq('id', entryId)
+    .select()
+    .single()
+  if (error) throw error
+  return data as TimeEntry
+}
